@@ -1,0 +1,175 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: alodra-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/alodra}
+    username: ${DB_USERNAME:alodra}
+    password: ${DB_PASSWORD:sk-54c1d272749a029f-9007c7-2255967b}
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # use Flyway/Liquibase migrations in real environments; never auto-update in prod
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  jackson:
+    default-property-inclusion: non_null
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:vivekworks71@gmail.com}
+    password: ${MAIL_PASSWORD:qvelvpcebhfjviah}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      connect-timeout: 3000ms
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}          # must be set via env var — 256-bit minimum, never hardcoded
+    access-token-ttl-minutes: ${JWT_ACCESS_TTL:15}
+    refresh-token-ttl-days: ${JWT_REFRESH_TTL:7}
+  google:
+    # Phase 8: Google Sign-In. Public OAuth client ID only — no client secret is needed
+    # because the frontend uses Google Identity Services' ID-token flow (not the
+    # authorization-code flow), so there is no server-side token exchange. Google Sign-In
+    # returns a clear "not configured" error at request time (same pattern as Razorpay/
+    # S3/mail below) until this is set — it does not block application startup.
+    client-id: ${GOOGLE_CLIENT_ID:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  cookie:
+    secure: ${COOKIE_SECURE:true}   # set false only for plain-HTTP local dev
+  security:
+    # X-Forwarded-For is attacker-controlled unless a trusted reverse proxy sits in
+    # front of this app and overwrites/strips any client-supplied value before it
+    # reaches us. Only flip this on once that's actually true of your deployment —
+    # see deploy/README.md. Defaults to false (trust nothing, use the raw socket
+    # address) so a direct-exposed deployment fails safe instead of trusting a
+    # header any client can forge to bypass IP-based rate limiting.
+    trust-forwarded-headers: ${TRUST_FORWARDED_HEADERS:false}
+  otp:
+    phone:
+      ttl-minutes: ${PHONE_OTP_TTL_MINUTES:5}
+      resend-cooldown-seconds: ${PHONE_OTP_RESEND_COOLDOWN_SECONDS:60}
+      max-attempts: ${PHONE_OTP_MAX_ATTEMPTS:5}
+  rate-limit:
+    # Every ceiling below is "requests per window-minutes", tunable per environment
+    # without a code change. Proposed starting values from the audit follow-up —
+    # adjust once you have real traffic data.
+    auth-per-ip: ${RATE_LIMIT_AUTH_PER_IP:15}
+    auth-window-minutes: ${RATE_LIMIT_AUTH_WINDOW_MINUTES:5}
+    otp-send-per-phone: ${RATE_LIMIT_OTP_SEND_PER_PHONE:3}
+    otp-send-per-ip: ${RATE_LIMIT_OTP_SEND_PER_IP:10}
+    otp-verify-per-phone: ${RATE_LIMIT_OTP_VERIFY_PER_PHONE:5}
+    otp-window-minutes: ${RATE_LIMIT_OTP_WINDOW_MINUTES:10}
+    checkout-per-user: ${RATE_LIMIT_CHECKOUT_PER_USER:10}
+    razorpay-order-per-user: ${RATE_LIMIT_RAZORPAY_ORDER_PER_USER:10}
+    customer-window-minutes: ${RATE_LIMIT_CUSTOMER_WINDOW_MINUTES:10}
+    admin-per-user-per-minute: ${RATE_LIMIT_ADMIN_PER_USER_PER_MINUTE:60}
+    product-search-per-ip-per-minute: ${RATE_LIMIT_PRODUCT_SEARCH_PER_IP_PER_MINUTE:60}
+    webhook-per-ip-per-minute: ${RATE_LIMIT_WEBHOOK_PER_IP_PER_MINUTE:120}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  mail:
+    from: ${MAIL_FROM:no-reply@alodra.test}
+    # Leave MAIL_HOST above blank to skip sending in local dev — EmailService logs a
+    # safe "delivery failed" message either way, never the OTP/reset-token itself,
+    # unless dev-log-secrets below is explicitly turned on.
+    dev-log-secrets: ${MAIL_DEV_LOG_SECRETS:false}
+    # NEVER true outside local development — see EmailService's javadoc. Set true only
+    # to read OTPs/reset tokens from the console when you have no SMTP account
+    # configured locally.
+  r2:
+    # Cloudflare R2 — all product/category/banner image uploads go here
+    # (com.alodra.image.ImageUploadService / config.R2Config). R2 is S3-API-compatible,
+    # so this reuses the AWS S3 SDK, but everything below is R2-specific, not
+    # generic-any-S3: R2 requires its own Access Key ID/Secret (generated in the
+    # Cloudflare dashboard under R2 > Manage API Tokens — these are NOT AWS IAM
+    # credentials and won't work if you paste real AWS keys here), a region of exactly
+    # "auto" (R2 ignores region but the SDK requires some value), and path-style
+    # requests (R2Config always sets this — not configurable).
+    account-id: ${R2_ACCOUNT_ID:}
+    access-key-id: ${R2_ACCESS_KEY_ID:}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+    bucket: ${R2_BUCKET:}
+    # Full override for the S3-API endpoint — leave blank to derive it from
+    # account-id above (https://{account-id}.r2.cloudflarestorage.com), which is
+    # correct for every real R2 setup. Only set this directly if you're pointing at a
+    # local S3-compatible stand-in (e.g. MinIO) for testing without a real R2 account.
+    endpoint: ${R2_ENDPOINT:}
+    # REQUIRED for uploads to actually work — R2's S3-API endpoint above is for
+    # uploading, not public serving; there is no automatic public URL the way AWS S3
+    # has one. Set this to either an R2 custom domain connected to this bucket
+    # (https://images.yourdomain.com) or the bucket's r2.dev URL
+    # (https://pub-xxxxxxxx.r2.dev) — both from the bucket's Settings > Public Access
+    # in the Cloudflare dashboard. Image URLs are built as {public-base-url}/{key}.
+    public-base-url: ${R2_PUBLIC_BASE_URL:}
+  sms:
+    # Leave blank to log order-status SMS/WhatsApp notifications instead of sending —
+    # set to e.g. "twilio" once SmsNotificationService has a real provider call wired in.
+    provider: ${APP_SMS_PROVIDER:}
+    # NEVER enable in a real deployment — logs the raw phone-login OTP code to the
+    # application log instead of (or in addition to) sending it, purely so local dev
+    # without a configured SMS provider can still complete the phone-login flow.
+    # Defaults false. If this is ever true outside local dev, that's a production
+    # incident, not a config choice — treat it as such.
+    dev-log-otp: ${SMS_DEV_LOG_OTP:false}
+  contact:
+    # Leave blank to log contact-form submissions instead of emailing them.
+    recipient: ${APP_CONTACT_RECIPIENT:}
+
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}
+  webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+
+logging:
+  level:
+    com.alodra: INFO
+    org.springframework.security: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only "health" — never expose env/beans/configprops/etc. here, which would
+        # hand configuration/secret-shaped data to whatever can reach this endpoint.
+        # SecurityConfig permits /actuator/health unauthenticated (that's the whole
+        # point — an orchestrator's health check has no JWT), so this is the one
+        # actuator surface anonymous callers can reach.
+        include: health
+  endpoint:
+    health:
+      # "never" (the default) — do not show DB/Redis connection details in the
+      # response body even to authenticated callers; up/down status is all an
+      # orchestrator needs, and anything more is a minor information leak.
+      show-details: never

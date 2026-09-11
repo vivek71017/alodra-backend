@@ -1,0 +1,9 @@
+insert into products (id, slug, name, category, active_ingredient, active_percentage, description, price, stock_quantity, image_url, active, created_at, updated_at) values
+(gen_random_uuid(), 'salicylic-facewash', 'Salicylic Facewash', 'FACEWASH', 'Salicylic Acid', '2%', 'A gel cleanser that clears congestion without stripping the barrier.', 449.00, 120, null, true, now(), now()),
+(gen_random_uuid(), 'ceramide-facewash', 'Ceramide Facewash', 'FACEWASH', 'Ceramide NP', '1.5%', 'Cream cleanser that washes clean while keeping moisture intact.', 399.00, 120, null, true, now(), now()),
+(gen_random_uuid(), 'zinc-matte-sunscreen', 'Zinc Matte Sunscreen', 'SUNSCREEN', 'Zinc Oxide', '18.5%', 'Broad-spectrum mineral SPF 50 with a dry, no-white-cast finish.', 599.00, 90, null, true, now(), now()),
+(gen_random_uuid(), 'tinted-sunscreen', 'Tinted Sunscreen', 'SUNSCREEN', 'Iron Oxide', '3%', 'SPF 50 with a sheer tint that doubles as light coverage.', 649.00, 90, null, true, now(), now()),
+(gen_random_uuid(), 'niacinamide-lotion', 'Niacinamide Lotion', 'LOTION', 'Niacinamide', '10%', 'Lightweight lotion that evens tone and refines texture over time.', 549.00, 150, null, true, now(), now()),
+(gen_random_uuid(), 'peptide-body-lotion', 'Peptide Body Lotion', 'LOTION', 'Peptide Complex', '5%', 'Fast-absorbing lotion that firms and softens with daily use.', 699.00, 80, null, true, now(), now()),
+(gen_random_uuid(), 'ceramide-moisturizer', 'Ceramide Moisturizer', 'MOISTURIZER', 'Ceramide Complex', '3%', 'Rich barrier cream for tightness, flaking, and reactive skin.', 799.00, 70, null, true, now(), now()),
+(gen_random_uuid(), 'oil-free-gel-moisturizer', 'Oil-Free Gel Moisturizer', 'MOISTURIZER', 'Hyaluronic Acid', '2%', 'Water-gel hydration with zero shine, built for oily skin.', 549.00, 100, null, true, now(), now());
