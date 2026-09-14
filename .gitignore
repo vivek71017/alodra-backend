@@ -1,7 +1,15 @@
+@"
 target/
 *.class
 .env
+.env.*
 *.local
 .idea/
 *.iml
 .DS_Store
+*.log
+*.pem
+*.key
+*.p12
+*.jks
+"@ | Set-Content -NoNewline .gitignore

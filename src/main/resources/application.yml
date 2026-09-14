@@ -8,7 +8,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/alodra}
     username: ${DB_USERNAME:alodra}
-    password: ${DB_PASSWORD:sk-54c1d272749a029f-9007c7-2255967b}
+    password: ${DB_PASSWORD:}
     hikari:
       maximum-pool-size: 10
 
@@ -26,8 +26,8 @@ spring:
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:vivekworks71@gmail.com}
-    password: ${MAIL_PASSWORD:qvelvpcebhfjviah}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -66,7 +66,7 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   cookie:
-    secure: ${COOKIE_SECURE:true}   # set false only for plain-HTTP local dev
+    secure: ${COOKIE_SECURE:false}   # set false only for plain-HTTP local dev
   security:
     # X-Forwarded-For is attacker-controlled unless a trusted reverse proxy sits in
     # front of this app and overwrites/strips any client-supplied value before it
