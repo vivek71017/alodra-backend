@@ -21,10 +21,10 @@ insert into categories (id, slug, name, display_order, active, created_at, updat
 alter table products add column category_id uuid;
 
 update products set category_id = case category
-    when 'FACEWASH' then 'a0000000-0000-0000-0000-000000000001'
-    when 'SUNSCREEN' then 'a0000000-0000-0000-0000-000000000002'
-    when 'LOTION' then 'a0000000-0000-0000-0000-000000000003'
-    when 'MOISTURIZER' then 'a0000000-0000-0000-0000-000000000004'
+    when 'FACEWASH' then 'a0000000-0000-0000-0000-000000000001'::uuid
+    when 'SUNSCREEN' then 'a0000000-0000-0000-0000-000000000002'::uuid
+    when 'LOTION' then 'a0000000-0000-0000-0000-000000000003'::uuid
+    when 'MOISTURIZER' then 'a0000000-0000-0000-0000-000000000004'::uuid
 end;
 
 alter table products alter column category_id set not null;
