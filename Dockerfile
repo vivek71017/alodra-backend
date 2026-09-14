@@ -3,7 +3,7 @@ WORKDIR /app
 COPY pom.xml ./
 RUN mvn -q dependency:go-offline
 COPY src src
-RUN mvn -q clean package -DskipTests
+RUN mvn -q clean package -Dmaven.test.skip=true
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
